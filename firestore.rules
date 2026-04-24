@@ -1,0 +1,111 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: registrations
+    // Document ID: auto-generated
+    // Fields:
+    //   - registrationNumber: string (required)
+    //   - status: string (required, enum: ['Belum Verifikasi', 'Terverifikasi', 'Diterima', 'Ditolak'])
+    //   - dataPribadi: map (required)
+    //   - registrasiPD: map (required)
+    //   - createdAt: timestamp
+    //   - updatedAt: timestamp
+    //
+    // Collection: settings
+    // Document ID: global
+    // Fields:
+    //   - quotas: map (required)
+    //   - schedules: list (required)
+    //
+    // Collection: users
+    // Document ID: uid
+    // Fields:
+    //   - uid: string (required)
+    //   - email: string (required)
+    //   - name: string (required)
+    //   - role: string (required, enum: ['Admin', 'Panitia', 'Kepala Sekolah'])
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && (
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin') ||
+        (request.auth.token.email == "yohanis661@admin.smk.belajar.id" && request.auth.token.email_verified == true)
+      );
+    }
+    
+    function isOperator() {
+      return isAuthenticated() && (
+        isAdmin() || 
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['Panitia', 'Kepala Sekolah'])
+      );
+    }
+
+    function isValidRegistration(data) {
+      return data.keys().hasAll(['registrationNumber', 'status', 'dataPribadi', 'registrasiPD']) &&
+             data.status in ['Belum Verifikasi', 'Terverifikasi', 'Diterima', 'Ditolak'] &&
+             data.registrationNumber is string && data.registrationNumber.size() < 50 &&
+             data.dataPribadi is map &&
+             data.registrasiPD is map;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'name', 'role']) &&
+             data.uid is string && data.uid.size() < 128 &&
+             data.email is string && data.email.size() < 100 &&
+             data.name is string && data.name.size() < 100 &&
+             data.role in ['Admin', 'Panitia', 'Kepala Sekolah'];
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    // Registrations
+    match /registrations/{regId} {
+      allow read: if isOperator();
+      allow create: if isValidRegistration(request.resource.data);
+      allow update: if isOperator() && isValidRegistration(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Settings
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Users
+    match /users/{userId} {
+      // Allow listing all users for admins, or reading own profile
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      // Only admins can create/update users, or a user can create their own profile on first login (with default role)
+      allow create: if isAuthenticated() && isValidUser(request.resource.data) && 
+                    (isAdmin() || (request.auth.uid == userId && request.resource.data.role == 'Panitia'));
+      allow update: if isAuthenticated() && isValidUser(request.resource.data) && 
+                    (isAdmin() || (request.auth.uid == userId && request.resource.data.role == resource.data.role));
+      allow delete: if isAdmin();
+    }
+
+    // Activity Logs
+    match /activity_logs/{logId} {
+      allow read: if isOperator();
+      allow create: if isAuthenticated();
+    }
+  }
+}

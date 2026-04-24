@@ -1,0 +1,6 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "spmb-smkn2waingapu"
+pages_build_output_dir = "dist"
+
+[build]
+command = "npm run build"

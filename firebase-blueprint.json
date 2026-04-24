@@ -1,0 +1,182 @@
+{
+  "entities": {
+    "Registration": {
+      "title": "Registration",
+      "description": "Detailed student registration data based on F-PD form",
+      "type": "object",
+      "properties": {
+        "registrationNumber": { "type": "string" },
+        "status": { "type": "string", "enum": ["Belum Verifikasi", "Terverifikasi", "Diterima", "Ditolak"] },
+        "rejectionReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        
+        "dataPribadi": {
+          "type": "object",
+          "properties": {
+            "namaLengkap": { "type": "string" },
+            "jenisKelamin": { "type": "string", "enum": ["Laki-laki", "Perempuan"] },
+            "nisn": { "type": "string" },
+            "nik": { "type": "string" },
+            "noKK": { "type": "string" },
+            "tempatLahir": { "type": "string" },
+            "tanggalLahir": { "type": "string" },
+            "noRegistrasiAktaLahir": { "type": "string" },
+            "agama": { "type": "string" },
+            "kewarganegaraan": { "type": "string" },
+            "berkebutuhanKhusus": { "type": "string" },
+            "alamatJalan": { "type": "string" },
+            "rt": { "type": "string" },
+            "rw": { "type": "string" },
+            "namaDusun": { "type": "string" },
+            "kelurahan": { "type": "string" },
+            "kecamatan": { "type": "string" },
+            "kodePos": { "type": "string" },
+            "lintang": { "type": "string" },
+            "bujur": { "type": "string" },
+            "tempatTinggal": { "type": "string" },
+            "modaTransportasi": { "type": "string" },
+            "anakKe": { "type": "integer" },
+            "punyaKIP": { "type": "boolean" },
+            "tetapMenerimaKIP": { "type": "boolean" },
+            "alasanMenolakPIP": { "type": "string" }
+          }
+        },
+        "dataAyah": {
+          "type": "object",
+          "properties": {
+            "nama": { "type": "string" },
+            "nik": { "type": "string" },
+            "tahunLahir": { "type": "string" },
+            "pendidikan": { "type": "string" },
+            "pekerjaan": { "type": "string" },
+            "penghasilan": { "type": "string" },
+            "berkebutuhanKhusus": { "type": "string" }
+          }
+        },
+        "dataIbu": {
+          "type": "object",
+          "properties": {
+            "nama": { "type": "string" },
+            "nik": { "type": "string" },
+            "tahunLahir": { "type": "string" },
+            "pendidikan": { "type": "string" },
+            "pekerjaan": { "type": "string" },
+            "penghasilan": { "type": "string" },
+            "berkebutuhanKhusus": { "type": "string" }
+          }
+        },
+        "dataWali": {
+          "type": "object",
+          "properties": {
+            "nama": { "type": "string" },
+            "nik": { "type": "string" },
+            "tahunLahir": { "type": "string" },
+            "pendidikan": { "type": "string" },
+            "pekerjaan": { "type": "string" },
+            "penghasilan": { "type": "string" }
+          }
+        },
+        "kontak": {
+          "type": "object",
+          "properties": {
+            "telpRumah": { "type": "string" },
+            "noHP": { "type": "string" },
+            "email": { "type": "string" }
+          }
+        },
+        "dataPriodik": {
+          "type": "object",
+          "properties": {
+            "tinggiBadan": { "type": "number" },
+            "beratBadan": { "type": "number" },
+            "lingkarKepala": { "type": "number" },
+            "jarakSekolah": { "type": "string" },
+            "jarakKm": { "type": "number" },
+            "waktuTempuh": { "type": "string" },
+            "jumlahSaudara": { "type": "integer" }
+          }
+        },
+        "registrasiPD": {
+          "type": "object",
+          "properties": {
+            "kompetensiKeahlian": { "type": "string" },
+            "jenisPendaftaran": { "type": "string" },
+            "nis": { "type": "string" },
+            "tanggalMasuk": { "type": "string" },
+            "sekolahAsal": { "type": "string" },
+            "noPesertaUN": { "type": "string" },
+            "noSeriIjazah": { "type": "string" },
+            "noSKHUN": { "type": "string" }
+          }
+        }
+      },
+      "required": ["registrationNumber", "status"]
+    },
+    "Setting": {
+      "title": "Setting",
+      "description": "Application settings and quotas",
+      "type": "object",
+      "properties": {
+        "quotas": {
+          "type": "object",
+          "properties": {
+            "DKV": { "type": "integer" },
+            "DPIB": { "type": "integer" },
+            "TESHA": { "type": "integer" },
+            "TJKT": { "type": "integer" },
+            "TKP": { "type": "integer" },
+            "TKR": { "type": "integer" }
+          }
+        },
+        "schedules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "event": { "type": "string" },
+              "date": { "type": "string" }
+            }
+          }
+        },
+        "allowedEmails": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "schoolLogo": {
+          "type": "string",
+          "description": "Base64 encoded school logo or URL"
+        }
+      }
+    },
+    "User": {
+      "title": "User",
+      "description": "Committee user data",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["Admin", "Panitia", "Kepala Sekolah"] },
+        "name": { "type": "string" }
+      }
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "History of committee actions",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "action": { "type": "string" },
+        "targetId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/registrations": { "schema": "Registration", "description": "Student registrations" },
+    "/settings": { "schema": "Setting", "description": "App settings" },
+    "/users": { "schema": "User", "description": "Committee users" },
+    "/activity_logs": { "schema": "ActivityLog", "description": "Action history" }
+  }
+}
